@@ -1,11 +1,5 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+import { validateMongoUri } from './env.js';
 
 /**
  * Sanitizes a MongoDB connection URI for safe console logging,
@@ -29,7 +23,7 @@ export function sanitizeMongoUri(uri) {
  * @returns {string}
  */
 export function getMongoUri() {
-  return process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nexa';
+  return validateMongoUri();
 }
 
 /**

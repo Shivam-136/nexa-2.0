@@ -1,4 +1,7 @@
 import rateLimit from 'express-rate-limit';
+import { isTestEnvironment } from '../config/env.js';
+
+const IS_TEST = isTestEnvironment();
 
 /**
  * Strict rate limiter for authentication entry points (login, registration).
@@ -6,7 +9,7 @@ import rateLimit from 'express-rate-limit';
  */
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'test' ? 1000 : 25, // Generous during automated tests
+  max: IS_TEST ? 1000 : 25, // Generous during automated tests
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -21,7 +24,7 @@ export const authRateLimiter = rateLimit({
  */
 export const sessionRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'test' ? 1000 : 100,
+  max: IS_TEST ? 1000 : 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -36,7 +39,7 @@ export const sessionRateLimiter = rateLimit({
  */
 export const pairingRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'test' ? 5000 : 50,
+  max: IS_TEST ? 5000 : 50,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -51,7 +54,7 @@ export const pairingRateLimiter = rateLimit({
  */
 export const pairingClaimRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'test' ? 5000 : 15,
+  max: IS_TEST ? 5000 : 15,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -66,7 +69,7 @@ export const pairingClaimRateLimiter = rateLimit({
  */
 export const deviceAuthRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'test' ? 5000 : 60,
+  max: IS_TEST ? 5000 : 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

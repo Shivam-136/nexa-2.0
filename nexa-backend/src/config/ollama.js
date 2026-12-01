@@ -1,12 +1,4 @@
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Resolve .env path from nexa-backend root regardless of current working directory
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+import { getOllamaEnvConfig } from './env.js';
 
 /**
  * Default Ollama service configuration constants.
@@ -115,8 +107,8 @@ export function validateOllamaBaseUrl(urlString) {
  * @returns {string} Normalized base URL
  */
 export function getOllamaBaseUrl() {
-  const configured = process.env.OLLAMA_BASE_URL || DEFAULT_OLLAMA_BASE_URL;
-  return validateOllamaBaseUrl(configured);
+  const { baseUrl } = getOllamaEnvConfig();
+  return validateOllamaBaseUrl(baseUrl);
 }
 
 /**
@@ -125,14 +117,7 @@ export function getOllamaBaseUrl() {
  * @returns {number} Timeout in milliseconds
  */
 export function getOllamaTimeoutMs() {
-  const val = process.env.OLLAMA_REQUEST_TIMEOUT_MS;
-  if (val) {
-    const parsed = parseInt(val, 10);
-    if (!isNaN(parsed) && parsed > 0) {
-      return parsed;
-    }
-  }
-  return DEFAULT_OLLAMA_TIMEOUT_MS;
+  return getOllamaEnvConfig().requestTimeoutMs;
 }
 
 /**
@@ -141,7 +126,7 @@ export function getOllamaTimeoutMs() {
  * @returns {string} Model identifier
  */
 export function getOllamaModel() {
-  return process.env.OLLAMA_MODEL || DEFAULT_OLLAMA_MODEL;
+  return getOllamaEnvConfig().model;
 }
 
 export default {

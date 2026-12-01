@@ -1,13 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Resolve .env path from nexa-backend root regardless of current working directory
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+import { getGeminiEnvConfig } from './env.js';
 
 /**
  * Default Gemini model configuration.
@@ -20,8 +12,8 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
  * @returns {boolean}
  */
 export function isGeminiConfigured() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  return Boolean(apiKey && apiKey.trim() && apiKey !== 'your_gemini_api_key_here');
+  const { apiKey } = getGeminiEnvConfig();
+  return Boolean(apiKey && apiKey !== 'your_gemini_api_key_here');
 }
 
 /**
@@ -29,7 +21,7 @@ export function isGeminiConfigured() {
  * @returns {string}
  */
 export function getGeminiModel() {
-  return process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  return getGeminiEnvConfig().model || DEFAULT_GEMINI_MODEL;
 }
 
 /**
@@ -48,8 +40,9 @@ export function getGeminiClient() {
   }
 
   if (!cachedClient) {
+    const { apiKey } = getGeminiEnvConfig();
     cachedClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY.trim(),
+      apiKey,
       httpOptions: {
         apiVersion: 'v1beta',
       },

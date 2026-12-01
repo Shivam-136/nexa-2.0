@@ -5,76 +5,14 @@ import Device from '../models/device.model.js';
 import PairingSession from '../models/pairingSession.model.js';
 import User from '../models/user.model.js';
 import { SecurityError } from '../utils/security.errors.js';
-
-const TEST_ONLY_RAT_SECRET = 'nexa_isolated_test_rat_secret_not_for_production_use_00000';
-const DEV_ONLY_RAT_SECRET = 'nexa_isolated_dev_rat_secret_local_only_not_for_prod_00000';
-const KNOWN_INSECURE_DEFAULTS = new Set([
-  'nexa_dev_access_secret_super_secure_key_12345',
-  'your_jwt_access_secret_min_32_chars',
-  'changeme',
-  'secret',
-]);
-
-function isTestEnvironment() {
-  if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'development') {
-    return false;
-  }
-  return process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
-}
+import { getDeviceHeartbeatStaleMs, validateRatSecret } from '../config/env.js';
 
 /**
  * Validates and returns the RAT signing secret.
- * In production, requires a dedicated RAT_SECRET (>= 32 chars, distinct from JWT_ACCESS_SECRET,
- * and not an insecure default) — never falls back to JWT_ACCESS_SECRET.
- * Keeps development and test secrets isolated. Never logs secret values.
+ * Delegates to centralized environment configuration.
  */
 export function validateRatSecretConfig() {
-  const ratSecret = (process.env.RAT_SECRET || '').trim();
-
-  if (process.env.NODE_ENV === 'production') {
-    if (!ratSecret) {
-      throw new SecurityError(
-        'CONFIGURATION_ERROR: Missing required RAT_SECRET environment variable in production',
-        500
-      );
-    }
-    if (ratSecret.length < 32) {
-      throw new SecurityError(
-        'CONFIGURATION_ERROR: RAT_SECRET must be at least 32 characters',
-        500
-      );
-    }
-    if (KNOWN_INSECURE_DEFAULTS.has(ratSecret)) {
-      throw new SecurityError(
-        'CONFIGURATION_ERROR: Insecure default secret is prohibited in production',
-        500
-      );
-    }
-    const jwtAccess = (process.env.JWT_ACCESS_SECRET || '').trim();
-    if (jwtAccess && ratSecret === jwtAccess) {
-      throw new SecurityError(
-        'CONFIGURATION_ERROR: RAT_SECRET must be distinct from JWT_ACCESS_SECRET in production',
-        500
-      );
-    }
-    return ratSecret;
-  }
-
-  if (ratSecret) {
-    if (ratSecret.length < 32) {
-      throw new SecurityError(
-        'CONFIGURATION_ERROR: RAT_SECRET must be at least 32 characters',
-        500
-      );
-    }
-    return ratSecret;
-  }
-
-  if (isTestEnvironment()) {
-    return TEST_ONLY_RAT_SECRET;
-  }
-
-  return DEV_ONLY_RAT_SECRET;
+  return validateRatSecret();
 }
 
 /**
@@ -882,7 +820,7 @@ export async function getPairingStatus({ userId, sessionId = null }) {
     };
   }
 
-  const HEARTBEAT_STALE_MS = Number(process.env.DEVICE_HEARTBEAT_STALE_MS) || 90000;
+  const HEARTBEAT_STALE_MS = getDeviceHeartbeatStaleMs();
   const nowMs = Date.now();
 
   return {
